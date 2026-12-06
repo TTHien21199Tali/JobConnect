@@ -3,11 +3,21 @@ import { IsOptional, IsString, MaxLength, MinLength, IsMobilePhone } from 'class
 export class UpdateEmployerDto {
   @IsOptional()
   @IsString()
-  @MinLength(2, { message: 'Tên công ty phải có ít nhất 2 ký tự' })
-  @MaxLength(200, { message: 'Tên công ty không quá 200 ký tự' })
+  @MinLength(2)
+  @MaxLength(200)
   companyName?: string;
 
   @IsOptional()
   @IsMobilePhone('vi-VN', {}, { message: 'Số điện thoại không đúng định dạng' })
   contactPhone?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  logoUrl?: string;
 }

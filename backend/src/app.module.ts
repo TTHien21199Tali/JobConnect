@@ -10,11 +10,12 @@ import { JobRequestsModule } from './job-requests/job-requests.module';
 import { SubmissionsModule } from './submissions/submissions.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ActivityLogsModule } from './activity-logs/activity-logs.module';
+import { ReferenceModule } from './reference/reference.module';
+import { UploadModule } from './upload/upload.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -30,7 +31,6 @@ import { ActivityLogsModule } from './activity-logs/activity-logs.module';
       }),
       inject: [ConfigService],
     }),
-
     UsersModule,
     AuthModule,
     MailModule,
@@ -40,6 +40,8 @@ import { ActivityLogsModule } from './activity-logs/activity-logs.module';
     SubmissionsModule,
     NotificationsModule,
     ActivityLogsModule,
+    ReferenceModule,
+    UploadModule,
   ],
 })
 export class AppModule {}

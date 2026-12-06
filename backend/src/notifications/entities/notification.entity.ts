@@ -25,6 +25,16 @@ export class Notification {
   @Column({ name: 'is_read', default: false })
   isRead: boolean;
 
+  // --- 3 field mới ---
+  @Column({ nullable: true, default: null })
+  type: string;
+
+  @Column({ name: 'job_request_id', nullable: true, default: null })
+  jobRequestId: string;
+
+  @Column({ name: 'submission_id', nullable: true, default: null })
+  submissionId: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 }

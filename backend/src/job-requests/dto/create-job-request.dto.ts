@@ -3,16 +3,46 @@ import { IsInt, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-va
 export class CreateJobRequestDto {
   @IsString()
   @MinLength(5, { message: 'Tiêu đề phải có ít nhất 5 ký tự' })
-  @MaxLength(200, { message: 'Tiêu đề không quá 200 ký tự' })
+  @MaxLength(200)
   jobTitle: string;
 
   @IsOptional()
-  @IsInt({ message: 'Lương tối thiểu phải là số nguyên' })
-  @Min(0, { message: 'Lương tối thiểu không được âm' })
+  @IsInt()
+  @Min(0)
   salaryMin?: number;
 
   @IsOptional()
-  @IsInt({ message: 'Lương tối đa phải là số nguyên' })
-  @Min(0, { message: 'Lương tối đa không được âm' })
+  @IsInt()
+  @Min(0)
   salaryMax?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  quantity?: number;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
+  requirements?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  workLocation?: string;
+
+  @IsOptional()
+  @IsInt()
+  experienceLevelId?: number;
+
+  @IsOptional()
+  @IsInt()
+  provinceId?: number;
+
+  @IsOptional()
+  @IsInt()
+  districtId?: number;
 }

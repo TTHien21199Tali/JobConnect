@@ -83,6 +83,7 @@ export default function DangKyPage() {
               label="Số điện thoại"
               type="tel"
               placeholder="0901234567"
+              hint="Định dạng: 0901234567 hoặc +84901234567"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               required

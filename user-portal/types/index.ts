@@ -52,9 +52,15 @@ export interface Notification {
   message: string;
   isRead: boolean;
   createdAt: string;
+  // --- Thêm mới ---
+  type?: string;          // vd: 'submission_interviewing' | 'submission_hired' | 'submission_rejected' | 'job_approved' ...
+  jobRequestId?: string;  // để navigate đến đúng tin
+  submissionId?: string;  // để navigate đến đúng ứng viên
+  workerId?: string;      // dùng cho employer xem hồ sơ
 }
 
 export interface AuthResponse {
   access_token: string;
   refresh_token: string;
 }
+

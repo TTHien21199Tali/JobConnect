@@ -49,8 +49,25 @@ export default function DangNhapPage() {
       const meResponse = await api.get('/auth/me', {
         headers: { Authorization: `Bearer ${access_token}` }
       });
-      setAuth(meResponse.data, access_token, refresh_token);
-      router.push('/ho-so');
+      const user = meResponse.data;
+      setAuth(user, access_token, refresh_token);
+
+      if (user.role === 'worker') {
+        router.push('/ho-so');
+      } else if (user.role === 'employer') {
+        try {
+          await api.get('/employers/me', {
+            headers: { Authorization: `Bearer ${access_token}` }
+          });
+          router.push('/dashboard'); // thay vì /tuyen-dung
+        } catch {
+          router.push('/ho-so-doanh-nghiep');
+        }
+      } else if (user.role === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push('/');
+      }
     } catch (err: any) {
       const msg = err.response?.data?.message;
       setError(Array.isArray(msg) ? msg[0] : msg || 'Đăng nhập thất bại');
@@ -97,7 +114,6 @@ export default function DangNhapPage() {
               </div>
             )}
 
-            {/* Chọn loại đăng nhập */}
             <div className="flex gap-3 mb-6">
               <button
                 onClick={() => setForm({ ...form, loginType: 'phone' })}

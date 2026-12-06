@@ -1,5 +1,5 @@
 import {
-  Controller, Get, Post, Put, Patch,
+  Controller, Get, Post, Put, Patch, Delete,
   Body, Param, UseGuards, Request
 } from '@nestjs/common';
 import { WorkersService } from './workers.service';
@@ -16,7 +16,7 @@ import { UserRole } from '../users/entities/user.entity';
 export class WorkersController {
   constructor(private readonly workersService: WorkersService) {}
 
-  // Worker tạo hồ sơ
+  // Worker tạo hồ sơ (cho phép nhiều hồ sơ)
   @Post()
   @Roles(UserRole.WORKER)
   @UseGuards(RolesGuard)
@@ -24,7 +24,7 @@ export class WorkersController {
     return this.workersService.create(req.user.id, dto);
   }
 
-  // Worker xem hồ sơ của mình
+  // Worker xem hồ sơ mới nhất của mình (giữ nguyên cho submissions và các service khác)
   @Get('me')
   @Roles(UserRole.WORKER)
   @UseGuards(RolesGuard)
@@ -32,12 +32,28 @@ export class WorkersController {
     return this.workersService.findByUserId(req.user.id);
   }
 
-  // Worker cập nhật hồ sơ
+  // Worker xem tất cả hồ sơ của mình
+  @Get('me/all')
+  @Roles(UserRole.WORKER)
+  @UseGuards(RolesGuard)
+  getAllMe(@Request() req) {
+    return this.workersService.findAllByUserId(req.user.id);
+  }
+
+  // Worker cập nhật hồ sơ mới nhất
   @Put('me')
   @Roles(UserRole.WORKER)
   @UseGuards(RolesGuard)
   updateMe(@Request() req, @Body() dto: UpdateWorkerDto) {
     return this.workersService.update(req.user.id, dto);
+  }
+
+  // Worker xóa 1 hồ sơ theo id
+  @Delete('me/:id')
+  @Roles(UserRole.WORKER)
+  @UseGuards(RolesGuard)
+  deleteMe(@Request() req, @Param('id') id: string) {
+    return this.workersService.deleteOne(req.user.id, id);
   }
 
   // Admin xem tất cả hồ sơ

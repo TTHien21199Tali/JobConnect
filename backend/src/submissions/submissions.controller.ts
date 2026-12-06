@@ -1,6 +1,6 @@
 import {
   Controller, Get, Post, Patch,
-  Body, Param, UseGuards, Request
+  Body, Param, Query, UseGuards, Request
 } from '@nestjs/common';
 import { SubmissionsService } from './submissions.service';
 import { CreateSubmissionDto } from './dto/create-submission.dto';
@@ -19,8 +19,8 @@ export class SubmissionsController {
   @Post()
   @Roles(UserRole.ADMIN)
   @UseGuards(RolesGuard)
-  create(@Body() dto: CreateSubmissionDto) {
-    return this.submissionsService.create(dto);
+  create(@Request() req, @Body() dto: CreateSubmissionDto) {
+    return this.submissionsService.create(dto, req.user.id);
   }
 
   // Admin xem tất cả
@@ -39,12 +39,27 @@ export class SubmissionsController {
     return this.submissionsService.findMyJobs(req.user.id);
   }
 
-  // Employer xem các worker được giới thiệu
+  // Employer xem các worker được giới thiệu (có thể lọc theo job)
   @Get('my-workers')
   @Roles(UserRole.EMPLOYER)
   @UseGuards(RolesGuard)
-  findMyWorkers(@Request() req) {
-    return this.submissionsService.findMyWorkers(req.user.id);
+  findMyWorkers(@Request() req, @Query('jobRequestId') jobRequestId?: string) {
+    return this.submissionsService.findMyWorkers(req.user.id, jobRequestId);
+  }
+
+  // Thống kê theo job request
+  @Get('stats/:jobRequestId')
+  @Roles(UserRole.ADMIN, UserRole.EMPLOYER)
+  @UseGuards(RolesGuard)
+  getJobStats(@Param('jobRequestId') jobRequestId: string) {
+    return this.submissionsService.getJobStats(jobRequestId);
+  }
+
+  @Get('worker/:workerId')
+  @Roles(UserRole.ADMIN)
+  @UseGuards(RolesGuard)
+  findByWorkerId(@Param('workerId') workerId: string) {
+    return this.submissionsService.findByWorkerId(workerId);
   }
 
   // Xem 1 submission
@@ -53,14 +68,11 @@ export class SubmissionsController {
     return this.submissionsService.findOne(id);
   }
 
-  // Admin cập nhật trạng thái
+  // Cập nhật trạng thái — admin và employer
   @Patch(':id/status')
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.ADMIN, UserRole.EMPLOYER)
   @UseGuards(RolesGuard)
-  updateStatus(
-    @Param('id') id: string,
-    @Body() dto: UpdateSubmissionStatusDto,
-  ) {
-    return this.submissionsService.updateStatus(id, dto.status);
+  updateStatus(@Request() req, @Param('id') id: string, @Body() dto: UpdateSubmissionStatusDto) {
+    return this.submissionsService.updateStatus(id, dto, req.user.id);
   }
 }

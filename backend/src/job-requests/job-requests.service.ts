@@ -14,73 +14,96 @@ export class JobRequestsService {
     private employersService: EmployersService,
   ) {}
 
-  // Employer tạo yêu cầu tuyển dụng
   async create(userId: string, dto: CreateJobRequestDto): Promise<JobRequest> {
-    // Lấy hồ sơ employer của user
     const employer = await this.employersService.findByUserId(userId);
-
     const jobRequest = this.jobRequestsRepository.create({
       employerId: employer.id,
       jobTitle: dto.jobTitle,
       salaryMin: dto.salaryMin,
       salaryMax: dto.salaryMax,
+      quantity: dto.quantity ?? 1,
+      description: dto.description,
+      requirements: dto.requirements,
+      workLocation: dto.workLocation,
+      experienceLevelId: dto.experienceLevelId,
+      provinceId: dto.provinceId,
+      districtId: dto.districtId,
       status: JobStatus.OPEN,
     });
-
     return this.jobRequestsRepository.save(jobRequest);
   }
 
-  // Xem tất cả yêu cầu tuyển dụng
   findAll(): Promise<JobRequest[]> {
     return this.jobRequestsRepository.find({
-      relations: ['employer'],
+      relations: ['employer', 'experienceLevel', 'province', 'district'],
       order: { createdAt: 'DESC' },
     });
   }
 
-  // Xem 1 yêu cầu tuyển dụng
+  // Employer xem job của mình
+  async findByEmployer(userId: string): Promise<JobRequest[]> {
+    const employer = await this.employersService.findByUserId(userId);
+    return this.jobRequestsRepository.find({
+      where: { employerId: employer.id },
+      relations: ['employer', 'experienceLevel', 'province', 'district'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   async findOne(id: string): Promise<JobRequest> {
     const jobRequest = await this.jobRequestsRepository.findOne({
       where: { id },
-      relations: ['employer'],
+      relations: ['employer', 'experienceLevel', 'province', 'district'],
     });
-    if (!jobRequest) {
-      throw new NotFoundException('Không tìm thấy yêu cầu tuyển dụng');
-    }
+    if (!jobRequest) throw new NotFoundException('Không tìm thấy yêu cầu tuyển dụng');
     return jobRequest;
   }
 
-  // Employer cập nhật yêu cầu
   async update(userId: string, id: string, dto: UpdateJobRequestDto): Promise<JobRequest> {
     const employer = await this.employersService.findByUserId(userId);
     const jobRequest = await this.findOne(id);
-
-    // Kiểm tra yêu cầu có thuộc về employer này không
     if (jobRequest.employerId !== employer.id) {
       throw new ForbiddenException('Bạn không có quyền cập nhật yêu cầu này');
     }
-
-    Object.assign(jobRequest, dto);
+    Object.assign(jobRequest, {
+      jobTitle: dto.jobTitle ?? jobRequest.jobTitle,
+      salaryMin: dto.salaryMin ?? jobRequest.salaryMin,
+      salaryMax: dto.salaryMax ?? jobRequest.salaryMax,
+      quantity: dto.quantity ?? jobRequest.quantity,
+      description: dto.description ?? jobRequest.description,
+      requirements: dto.requirements ?? jobRequest.requirements,
+      workLocation: dto.workLocation ?? jobRequest.workLocation,
+      experienceLevelId: dto.experienceLevelId ?? jobRequest.experienceLevelId,
+      provinceId: dto.provinceId ?? jobRequest.provinceId,
+      districtId: dto.districtId ?? jobRequest.districtId,
+    });
     return this.jobRequestsRepository.save(jobRequest);
   }
 
-  // Admin cập nhật trạng thái
   async updateStatus(id: string, status: JobStatus): Promise<JobRequest> {
     const jobRequest = await this.findOne(id);
     jobRequest.status = status;
     return this.jobRequestsRepository.save(jobRequest);
   }
 
-  // Employer xóa yêu cầu
   async remove(userId: string, id: string): Promise<{ message: string }> {
     const employer = await this.employersService.findByUserId(userId);
     const jobRequest = await this.findOne(id);
-
     if (jobRequest.employerId !== employer.id) {
       throw new ForbiddenException('Bạn không có quyền xóa yêu cầu này');
     }
-
     await this.jobRequestsRepository.remove(jobRequest);
     return { message: 'Xóa yêu cầu tuyển dụng thành công' };
+  }
+
+  // Employer đóng tin tuyển dụng
+  async closeJob(userId: string, id: string): Promise<JobRequest> {
+    const employer = await this.employersService.findByUserId(userId);
+    const jobRequest = await this.findOne(id);
+    if (jobRequest.employerId !== employer.id) {
+      throw new ForbiddenException('Bạn không có quyền đóng tin này');
+    }
+    jobRequest.status = JobStatus.CLOSED;
+    return this.jobRequestsRepository.save(jobRequest);
   }
 }

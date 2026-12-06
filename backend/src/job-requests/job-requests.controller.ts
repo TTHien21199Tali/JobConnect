@@ -16,7 +16,6 @@ import { UserRole } from '../users/entities/user.entity';
 export class JobRequestsController {
   constructor(private readonly jobRequestsService: JobRequestsService) {}
 
-  // Employer tạo yêu cầu tuyển dụng
   @Post()
   @Roles(UserRole.EMPLOYER)
   @UseGuards(RolesGuard)
@@ -24,46 +23,51 @@ export class JobRequestsController {
     return this.jobRequestsService.create(req.user.id, dto);
   }
 
-  // Xem tất cả yêu cầu (Worker & Admin)
+  // Employer xem job của mình
+  @Get('my')
+  @Roles(UserRole.EMPLOYER)
+  @UseGuards(RolesGuard)
+  findMy(@Request() req) {
+    return this.jobRequestsService.findByEmployer(req.user.id);
+  }
+
+  // Worker & Admin xem tất cả
   @Get()
   findAll() {
     return this.jobRequestsService.findAll();
   }
 
-  // Xem 1 yêu cầu
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.jobRequestsService.findOne(id);
   }
 
-  // Employer cập nhật yêu cầu
   @Put(':id')
   @Roles(UserRole.EMPLOYER)
   @UseGuards(RolesGuard)
-  update(
-    @Request() req,
-    @Param('id') id: string,
-    @Body() dto: UpdateJobRequestDto,
-  ) {
+  update(@Request() req, @Param('id') id: string, @Body() dto: UpdateJobRequestDto) {
     return this.jobRequestsService.update(req.user.id, id, dto);
   }
 
-  // Admin cập nhật trạng thái
   @Patch(':id/status')
   @Roles(UserRole.ADMIN)
   @UseGuards(RolesGuard)
-  updateStatus(
-    @Param('id') id: string,
-    @Body() dto: UpdateJobRequestStatusDto,
-  ) {
+  updateStatus(@Param('id') id: string, @Body() dto: UpdateJobRequestStatusDto) {
     return this.jobRequestsService.updateStatus(id, dto.status);
   }
 
-  // Employer xóa yêu cầu
   @Delete(':id')
   @Roles(UserRole.EMPLOYER)
   @UseGuards(RolesGuard)
   remove(@Request() req, @Param('id') id: string) {
     return this.jobRequestsService.remove(req.user.id, id);
+  }
+
+  // Employer đóng tin tuyển dụng
+  @Patch(':id/close')
+  @Roles(UserRole.EMPLOYER)
+  @UseGuards(RolesGuard)
+  closeJob(@Request() req, @Param('id') id: string) {
+    return this.jobRequestsService.closeJob(req.user.id, id);
   }
 }

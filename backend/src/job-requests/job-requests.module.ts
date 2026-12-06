@@ -12,6 +12,9 @@ import { EmployersModule } from '../employers/employers.module';
   ],
   controllers: [JobRequestsController],
   providers: [JobRequestsService],
-  exports: [JobRequestsService],
+  exports: [
+    JobRequestsService,
+    TypeOrmModule, // 👈 thêm dòng này
+  ],
 })
 export class JobRequestsModule {}

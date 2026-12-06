@@ -50,3 +50,13 @@ export function getStatusColor(status: string): string {
   };
   return colorMap[status] || 'bg-gray-100 text-gray-800';
 }
+
+// Tìm kiếm gần đúng
+export function removeAccents(str: string): string {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}

@@ -9,4 +9,14 @@ export class CreateEmployerDto {
   @IsOptional()
   @IsMobilePhone('vi-VN', {}, { message: 'Số điện thoại không đúng định dạng' })
   contactPhone?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  logoUrl?: string;
 }

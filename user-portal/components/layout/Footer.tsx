@@ -7,7 +7,7 @@ export default function Footer() {
           {/* Thương hiệu */}
           <div>
             <h3 className="text-xl font-bold text-blue-400 mb-3">
-              Kết Nối Việc
+              BUSINESS HUB
             </h3>
             <p className="text-gray-400 text-sm leading-relaxed">
               Nền tảng kết nối người lao động phổ thông với nhà tuyển dụng uy tín.
@@ -29,7 +29,7 @@ export default function Footer() {
             <h4 className="font-semibold mb-3">Liên hệ</h4>
             <ul className="space-y-2 text-gray-400 text-sm">
               <li>📧 support@ketnoiviec.com</li>
-              <li>📞 1800 xxxx</li>
+              <li>📞 0335 824 824</li>
               <li>🕐 8:00 - 17:00 (T2 - T7)</li>
             </ul>
           </div>

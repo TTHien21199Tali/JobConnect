@@ -55,4 +55,10 @@ export class User {
 
   @Column({ name: 'two_factor_enabled', default: false })
   twoFactorEnabled: boolean;
+
+  @Column({ name: 'reset_otp', type: 'varchar', length: 6, nullable: true })
+  resetOtp: string | null;
+
+  @Column({ name: 'reset_otp_expires', type: 'timestamp', nullable: true })
+  resetOtpExpires: Date | null;
 }

@@ -28,9 +28,15 @@ export class Employer {
   @Column({ name: 'contact_phone', length: 20, nullable: true })
   contactPhone: string;
 
+  @Column({ length: 300, nullable: true })
+  address: string;
+
   @Column({ type: 'enum', enum: EmployerStatus, default: EmployerStatus.PENDING })
   status: EmployerStatus;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
+
+  @Column({ name: 'logo_url', type: 'varchar', length: 500, nullable: true, default: null })
+  logoUrl: string;
 }

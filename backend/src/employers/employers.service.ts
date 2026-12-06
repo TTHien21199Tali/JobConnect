@@ -5,6 +5,7 @@ import { Employer, EmployerStatus } from './entities/employer.entity';
 import { CreateEmployerDto } from './dto/create-employer.dto';
 import { UpdateEmployerDto } from './dto/update-employer.dto';
 import { NotificationsService } from '../notifications/notifications.service';
+import { ActivityLogsService } from '../activity-logs/activity-logs.service';
 
 @Injectable()
 export class EmployersService {
@@ -12,6 +13,7 @@ export class EmployersService {
     @InjectRepository(Employer)
     private employersRepository: Repository<Employer>,
     private notificationsService: NotificationsService,
+    private activityLogsService: ActivityLogsService,
   ) {}
 
   async create(userId: string, dto: CreateEmployerDto): Promise<Employer> {
@@ -23,6 +25,7 @@ export class EmployersService {
       userId,
       companyName: dto.companyName,
       contactPhone: dto.contactPhone,
+      address: dto.address,
       status: EmployerStatus.PENDING,
     });
     return this.employersRepository.save(employer);
@@ -38,7 +41,12 @@ export class EmployersService {
 
   async update(userId: string, dto: UpdateEmployerDto): Promise<Employer> {
     const employer = await this.findByUserId(userId);
-    Object.assign(employer, dto);
+    Object.assign(employer, {
+      companyName: dto.companyName ?? employer.companyName,
+      contactPhone: dto.contactPhone ?? employer.contactPhone,
+      address: dto.address ?? employer.address,
+      logoUrl: dto.logoUrl ?? employer.logoUrl,
+    });
     return this.employersRepository.save(employer);
   }
 
@@ -57,7 +65,6 @@ export class EmployersService {
     return employer;
   }
 
-  // Admin duyệt/từ chối hồ sơ + gửi thông báo
   async updateStatus(id: string, status: EmployerStatus): Promise<Employer> {
     const employer = await this.findOne(id);
     employer.status = status;
@@ -71,7 +78,16 @@ export class EmployersService {
       userId: employer.userId,
       title: status === EmployerStatus.APPROVED ? '✅ Hồ sơ được duyệt' : '❌ Hồ sơ bị từ chối',
       message,
-    });
+    }
+    );
+
+    // Ghi activity log
+    await this.activityLogsService.log(
+      employer.userId,
+      `employer_${status}`,
+      'employer',
+      employer.id,
+    );
 
     return updated;
   }
